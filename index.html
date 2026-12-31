@@ -1,0 +1,148 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>格兰蒂斯 · 周常 Boss 手账</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e101c;color:#f3f3ff;font:16px system-ui,"Microsoft Yahei",sans-serif}header{border-bottom:1px solid #292c41;background:#141625}main,nav{width:min(1050px,92%);margin:auto}nav,section,.row,.flex{display:flex;align-items:center;gap:12px}nav{height:74px;font-size:19px;font-weight:750}nav span{color:#9498b3;font-size:14px;font-weight:400;border-left:1px solid #41445d;padding-left:15px}.push{margin-left:auto}button,select,input{font:inherit;font-size:14px;background:#202338;border:1px solid #383b54;color:inherit;border-radius:9px;padding:9px 14px;cursor:pointer}button:hover,select:hover{border-color:#aa95ff;color:white}select{appearance:none;padding-right:32px;background:#202338 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23bcbddd' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}section{margin:28px 0 18px;flex-wrap:wrap}.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;border:1px solid #4d497f;background:#26234f;padding:30px 36px}canvas{image-rendering:pixelated}#sky{position:absolute;right:0;top:0;width:100%;height:100%;z-index:-2}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211e49 0%,#211e49ed 23%,transparent 72%);z-index:-1}h1{font-size:30px;margin:0 0 18px}small,footer{color:#a9adc7;font-size:14px}strong{font-size:30px}progress{display:block;width:min(315px,80%);height:9px;appearance:none;border:0;margin:10px 0 16px}progress::-webkit-progress-bar{background:#ffffff24;border-radius:9px}progress::-webkit-progress-value{background:#bda7ff;border-radius:9px}.hero small{color:#d2cced}h2{font-size:20px;margin:0}.tabs{display:flex;background:#191c2e;padding:4px;border-radius:10px}.tabs button,.plain{background:none;border:none;color:#aeb1ca;padding:7px 13px}.tabs .on,.accent{background:#ad99ff;color:#19152f;font-weight:bold}.row{background:#191c2e;border:1px solid #2a2e46;border-radius:13px;margin:10px 0;padding:13px 20px;gap:18px}.row canvas{width:58px;border-radius:10px}.row b{display:block;margin-bottom:4px}.row select{width:102px}.check{display:flex;align-items:center;justify-content:center;gap:9px;width:118px;background:#25283d}.check i{width:17px;height:17px;border:1.5px solid #969ab8;border-radius:5px;line-height:15px;font-style:normal}.done .check{color:#70e7c3;background:#163536;border-color:#266158}.done i{background:#70e7c3;color:#13292b}.done{border-color:#265051}footer{text-align:center;padding:20px 0 36px}dialog{background:#191c30;color:white;border:1px solid #48496b;border-radius:16px;width:min(420px,95%)}dialog::backdrop{background:#040511ad}dialog div{margin:12px 0}input{width:100%;min-width:0;cursor:text}button:disabled{opacity:.4;cursor:default}
+@media(max-width:670px){nav span,.row small{display:none}section{gap:7px;margin:17px 0}.hero{padding:20px}#sky{width:155%;right:-15%}.hero:after{background:linear-gradient(90deg,#211e49 0%,#211e4999 60%,transparent)}h1{font-size:23px}.row{padding:12px 8px;gap:7px}.row canvas{width:39px}.row b{font-size:14px;margin:0}.row select{width:72px;padding:8px 4px;background-position:right 5px center}.check{width:79px;padding:8px 0;gap:4px}.tabs button,.plain{padding:7px}h2{font-size:17px}nav{height:62px}}
+</style>
+<header><nav><canvas id=logo width=32 height=32></canvas>格兰蒂斯<span>冒险岛周常手账</span><button class=push id=edit onclick="toggle()">编辑模式</button></nav></header>
+<main><br><div class=hero><canvas id=sky width=500 height=110></canvas><h1>周常 Boss 进度</h1><div id=count></div><progress id=bar></progress><small id=timer></small></div>
+<section><h2>讨伐计划</h2><div id=actions class=flex></div></section>
+<div id=grid></div><div style="text-align:center;margin-top:16px"><button onclick="downloadPlan()">导出记录</button> <button onclick="$('upload').click()">导入记录</button><input type=file accept=".json" hidden id=upload onchange="restore(this)"></div><footer id=foot></footer></main>
+<dialog id=modal><form id=form><h2 id=title></h2><div id=fields></div><div class=flex><button type=button class=push onclick="modal.close()">取消</button><button class=accent>保存</button></div></form></dialog>
+<style>
+#grid{overflow:auto;border:1px solid #333650;border-radius:14px}table{border-spacing:0;width:100%;table-layout:fixed;text-align:center}th,td{padding:14px 8px;border-right:1px solid #30334a;border-bottom:1px solid #30334a;background:#181b2c}th{background:#202339;font-size:15px}th:first-child{position:sticky;left:0;z-index:1;width:142px}th canvas{display:block;margin:0 auto 6px;width:45px;border-radius:9px}th small{display:block;margin-top:6px;font-weight:400}td button,td select{width:100%}td .check{width:100%;background:transparent;border-color:transparent;font-weight:bold}td .check:hover{background:#313550}td .plain{padding:5px 0;color:#b9b5d4;overflow-wrap:anywhere}td.done{background:#153033}td input{margin-top:7px;padding:8px}th{overflow-wrap:anywhere}th button{max-width:100%}.skip{color:#8d90aa}.hero{margin-top:4px}#actions{flex-wrap:wrap}#edit.accent{color:#17152d}@media(max-width:670px){th:first-child{width:98px}#actions{gap:4px}#actions button{padding:7px}}
+</style><script>
+const $=id=>document.getElementById(id),ctx=$('sky').getContext('2d')
+function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+let seed=77,R=()=> (seed=seed*16807%2147483647)/2147483647
+for(let y=0;y<110;y++)rect(ctx,0,y,500,1,'hsl('+(242+y*.35)+' 49% '+(20+y*.53)+'%)')
+for(let i=0;i<155;i++){let x=R()*500,y=R()*68;rect(ctx,x,y,1,1,'#ddd8ff');if(i%12==0){rect(ctx,x-1,y,3,1,'white');rect(ctx,x,y-1,1,3,'white')}}
+for(let r of [24,21,18])for(let y=-r;y<=r;y++){let a=Math.round(Math.sqrt(r*r-y*y));rect(ctx,400-a,34+y,a*2,1,r==18?'#fff3cf':'#ffe2fb22')}
+for(let i=0;i<72;i++)rect(ctx,R()*500,49+R()*31,5+R()*40,1+R()*3,'#ffc0ed32')
+for(let k=0;k<3;k++)for(let x=0;x<500;x++){let y=71+k*14+8*Math.sin(x*.045+k*2)+6*Math.cos(x*.093)+R()*3;rect(ctx,x,y,1,60,['#6854a1','#443875','#27234f'][k])}
+function tower(x,y,w){rect(ctx,x-w,y,w*2,90,'#292353');rect(ctx,x-w,y,3,75,'#574483');for(let i=0;i<w*3;i++)rect(ctx,x-i/3,y-w*3+i,1+2*Math.floor(i/3),1,'#201d49');rect(ctx,x,y-w*3-6,1,7,'#ffd7a7');for(let i=0;i<4;i++)rect(ctx,x+1,y-w*3-6+i,8-i,1,'#ff94c6');for(let j=y+4;j<85;j+=9)for(let a=x-w+2;a<x+w-1;a+=4)rect(ctx,a,j,1,3,R()>.42?'#ffd89e':'#473776')}
+tower(349,55,7);tower(370,60,5);tower(358,42,8);tower(337,71,5);tower(374,77,6);tower(352,74,6)
+for(let x=0;x<500;x++){let y=104-22*Math.exp(-((x-355)**2)/900)+R()*3;rect(ctx,x,y,1,45,'#161833');if(R()<.18){let h=R()*22+(x>447?22:0);for(let j=0;j<h;j++){let a=Math.floor(j/6);rect(ctx,x-a,y-h+j,1+a*2,2,'#161833')}}}
+const colors=['#ffbd58','#56cafa','#fd859b','#aa88ff','#76e6cf','#ff785d']
+function icon(el,n){let c=el.getContext('2d'),p=colors[n%6];if(n!=5)rect(c,0,0,32,32,p+'20')
+let pattern=[
+'.......1....... ......131...... .1....131....1. .21..12221..12. ..21122222112.. ...222333222... 122123313321221 .1222311132221. ..12233133221.. ...112333211... .....12221..... ......121...... .......1.......',
+'1.............1 12....121....21 .22..13331..22. .1222222222221. ..11123332111.. ..22221112222.. ...133222331... ...112333211... ..21.12221.12.. .21..21212..12. ....12.2.21....',
+'..22.......22.. .2322.....2232. .2332222222332. .1223333333221. ..23313331332.. ..23121312132.. .2333332333332. .1233233323321. ..12231113221.. ....1222221.... .....11111.....',
+'......222...... ....2211122.... ..22113331122.. .2113222223112. 211321131123112 123211333112321 .1321133311231. ..13211311231.. ...132222231... ..2.1133311.2.. .2...21112...2. ....2..2..2....',
+'..2.........2.. ..32..2.2..23.. ..23223232232.. .1222333332221. .2112222222112. ..23311111332.. ...122333221... ..22112321122.. .21..12221..12. .....21312..... ....21.2.12....',
+'.......2....... ......232...... ...2..232..2... ...322333223... 2..233333332..2 232233333332232 .2333333333332. ..23333333332.. .2333333333332. ....2223222.... .......2....... .......2.......'][n%6].split(' ')
+pattern.forEach((s,y)=>[...s].forEach((v,x)=>{if(v!='.')rect(c,1+x*2,16-pattern.length+y*2,2,2,['','#19182f',p,n==5?'#ff8663':'#fff4dc'][v])}))}
+icon($('logo'),5)
+</script>
+
+<style>
+main,nav{width:min(1480px,96%)}td{padding:4px;background:#131626}th{padding:10px 5px}th canvas{display:inline-block;vertical-align:middle;margin:0 7px 0 0;width:32px}.card{height:76px;padding:0;perspective:500px;background:none;border:none;display:block}.flip{display:grid;height:100%;transform-style:preserve-3d;transition:transform .36s}.face{grid-area:1/1;backface-visibility:hidden;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#252943;border:1px solid #373c5a;color:#efefff;overflow-wrap:anywhere;min-width:0;padding:3px}.face span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card:hover .face{border-color:#ac9aff}.back{transform:rotateY(180deg);background:#101922;color:#69d6b8;border-color:#244040}.back span{color:#8995a6;font-size:13px}.face em{font:700 12px system-ui;color:#d0baff;letter-spacing:1px}td.skip{background:#000}.hero{padding:21px 30px}h1{margin:0 0 6px;font-size:25px}progress{margin:6px 0 9px}#grid{max-height:75vh}thead th{position:sticky;top:0;z-index:2}thead th:first-child{z-index:3}td select,td input{padding-left:6px}#actions{font-size:14px;color:#aeadcb}@media(prefers-reduced-motion:reduce){.flip{transition:none}}
+</style>
+<script>
+const badges={E:'EASY',N:'NORMAL',C:'CHAOS',H:'HARD',EX:'EXTREME'}
+const W=604800000,week=()=>Math.floor(Date.now()/W),key='grandis-weekly-v1',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const initial={r:['角色 1'],b:[...'赛狗卡猴波星贝马朱'],a:[Array.from({length:9},()=>({note:'',d:'',ok:false}))]}
+let db={},editing=false,now=week(),data,backup,cache=true
+try{db=JSON.parse(localStorage.getItem(key)||'{}')}catch{cache=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(db));cache=true}catch{cache=false}
+$('foot').textContent='每周四 00:00 UTC 重置（北京时间 08:00） · '+(cache?'已自动保存到此浏览器':'浏览器存储不可用，请勿关闭页面')}
+function fresh(base){let result=structuredClone(base);result.a.flat().forEach(c=>c.ok=false);return result}
+function sync(){if(!db[now]){let last=Math.max(...Object.keys(db).map(Number).filter(n=>n<now));db[now]=fresh(db[last]||initial);save()}}
+
+function toggle(){editing=!editing;render()}
+const presets=[
+['赛 塞 塞伦 赛伦 seren chosenseren','N H EX'],['狗 卡洛斯 kalos kalostheguardian','E N C EX'],['卡 卡灵 卡琳 kaling','E N H EX'],['猴 初代对抗者 firstadversary','E N H EX'],['波 林波 limbo','N H'],['星 maleficstar','N H'],['贝 贝洛娜 bellona','E N H'],['马 瓦尔德里克斯 baldrix','N H'],['朱 朱庇特 jupiter','N H']]
+function preset(name){return presets.find(([names])=>names.split(' ').includes(name.toLowerCase().replace(/\s/g,'')))?.[1].split(' ')}
+function allowed(j,d){return d==='/'||data.modes[j].includes(d)}
+function rename(t,i){let add=i==null,label=t=='r'?'角色':'Boss'
+$('title').textContent=(add?'添加':'编辑')+label
+$('fields').innerHTML='<input id="nameField" maxlength="30" required placeholder="'+label+'名称" value="'+esc(add?'':data[t][i])+'">'+(!add&&data[t].length>1?'<br><br><button type=button id=remove>删除此'+label+'</button>':'')
+if(t==='b'){
+$('fields').insertAdjacentHTML('beforeend','<div>该 Boss 开放的难度</div><div id=modes style="display:flex;flex-wrap:wrap;gap:14px"></div><small>取消某项后，使用该难度的格子会改为最低难度，保留备注和通关状态。</small>')
+function showModes(arr){$('modes').innerHTML=Object.keys(badges).map(k=>'<label><input style="width:auto;accent-color:#ad99ff" type=checkbox value="'+k+'" '+(arr.includes(k)?'checked':'')+'> '+levels[k]+'</label>').join('')}
+showModes(add?[]:data.modes[i])
+$('nameField').oninput=e=>{let a=preset(e.target.value);if(a)showModes(a)}
+}
+if($('remove'))$('remove').onclick=()=>{if(!confirm('删除「'+data[t][i]+'」及对应的本周记录？'))return
+if(t==='b')data.modes.splice(i,1);data[t].splice(i,1);if(t=='r')data.a.splice(i,1);else data.a.forEach(row=>row.splice(i,1));finish()}
+function finish(){$('modal').close();save();render()}
+$('form').onsubmit=e=>{e.preventDefault();let v=$('nameField').value.trim();if(!v)return
+if(t==='b'){
+let modes=Array.from(document.querySelectorAll('#modes input:checked'),el=>el.value)
+if(!modes.length)return alert('请至少勾选一个开放难度')
+data.modes[add?data.b.length:i]=modes
+}
+if(add){data[t].push(v);let cell=(_,j)=>({d:data.modes[j][0],note:'',ok:false});if(t=='r')data.a.push(data.b.map(cell));else data.a.forEach(row=>row.push(cell(null,data.b.length-1)))}else data[t][i]=v
+finish();if(add){let g=$('grid');if(t=='b')g.scrollLeft=g.scrollWidth;else g.scrollTop=g.scrollHeight}}
+$('modal').showModal();$('nameField').select()}
+function totals(){
+let all=data.a.flat().filter(c=>c.d!='/'),done=all.filter(c=>c.ok).length
+$('count').innerHTML='<strong>'+done+'</strong> / '+all.length+'　<small>已清理　·　剩余 '+(all.length-done)+'</small>'
+$('bar').max=all.length||1;$('bar').value=done
+data.a.forEach((row,i)=>{let a=row.filter(c=>c.d!='/');$('sum'+i).textContent=a.filter(c=>c.ok).length+' / '+a.length})}
+const levels={E:'简单 Easy',N:'普通 Normal',H:'困难 Hard',C:'混沌 Chaos',EX:'极限 Extreme','/':'跳过'}
+function render(){
+sync();data=db[now]
+data.modes??=data.b.map(name=>preset(name)||Object.keys(badges))
+data.a.forEach(row=>row.forEach((c,j)=>{if(!allowed(j,c.d))c.d=data.modes[j][0]}))
+$('edit').textContent=editing?'完成编辑':'编辑模式';$('edit').className='push '+(editing?'accent':'')
+$('actions').innerHTML=editing?'<button onclick="rename(\'r\')">＋ 角色</button><button onclick="rename(\'b\')">＋ Boss</button>':'点击盖章 · 再次点击撤销'
+
+
+
+
+function head(t,v,i){return editing?'<button onclick="rename(\''+t+'\','+i+')">'+esc(v)+' ✎</button>':esc(v)}
+$('grid').innerHTML='<table style="min-width:'+(140+data.b.length*(editing?165:113))+'px"><thead><tr><th>角色 / Boss</th>'+data.b.map((b,j)=>'<th>'+(editing?'':'<canvas width=32 height=32></canvas>')+head('b',b,j)+'</th>').join('')+'</tr></thead><tbody>'+data.r.map((r,i)=>'<tr><th>'+head('r',r,i)+'<small id=sum'+i+'></small></th>'+data.a[i].map((c,j)=>{
+let id=i+','+j,label=esc(r+' '+data.b[j]),note=esc(c.note),info=note
+if(editing)return '<td><select aria-label="'+label+' 难度" onchange="change('+id+',this.value)">'+Object.entries(levels).filter(([k])=>allowed(j,k)).map(([k,v])=>'<option value="'+k+'" '+(k==c.d?'selected':'')+'>'+v+'</option>').join('')+'</select><input aria-label="'+label+' 备注" placeholder="队友 / 备注" value="'+note+'" oninput="data.a['+i+']['+j+'].note=this.value;save()"></td>'
+if(c.d=='/')return '<td class=skip title="跳过 '+note+'"></td>'
+return '<td><button title="'+label+' '+note+'" aria-label="'+label+' '+c.d+' '+note+'" aria-pressed="'+c.ok+'" class="card '+(c.ok?'clear':'')+'"  onclick="flip(this,'+id+')"><div class=flip><div class=face><em class="rank '+c.d+'">'+(badges[c.d])+'</em><span>'+info+'</span></div><div class=stamp aria-hidden=true>CLEAR</div></div></button></td>'
+}).join('')+'</tr>').join('')+'</tbody></table>'
+document.querySelectorAll('th canvas').forEach((el,j)=>icon(el,j%5));totals();save()}
+function change(i,j,v){if(!allowed(j,v))return;let c=data.a[i][j];c.d=v;if(v=='/')c.ok=false;totals();save()}
+function flip(el,i,j){
+ if(now!==week()){tick();return}
+ let c=data.a[i][j]
+ c.ok=!c.ok
+ el.classList.toggle('clear',c.ok);el.classList.toggle('justStamped',c.ok)
+ el.setAttribute('aria-pressed',c.ok);totals();save()
+}
+function downloadPlan(){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({week:now,plan:data})],{type:'application/json'}))
+ link.download='Grandis-'+now+'.json'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+async function restore(input){
+ const file=input.files[0];input.value=''
+ if(!file)return
+ try{
+ const {week:w,plan:p}=JSON.parse(await file.text())
+ const names=a=>Array.isArray(a)&&a.length>0&&a.every(x=>typeof x==='string')
+ if(!Number.isInteger(w)||!names(p.r)||!names(p.b)||!Array.isArray(p.modes)||p.modes.length!==p.b.length||!p.modes.every(a=>names(a)&&a.every(k=>Object.hasOwn(badges,k)))||!Array.isArray(p.a)||p.a.length!==p.r.length||!p.a.every(row=>Array.isArray(row)&&row.length===p.b.length&&row.every((c,j)=>typeof c.note==='string'&&typeof c.ok==='boolean'&&(c.d==='/'||p.modes[j].includes(c.d)))))throw Error()
+ if(!confirm('将替换当前计划（'+p.r.length+' 个角色）。'+(w===week()?'保留本周通关状态。':'跨周导入将重置通关状态。')))return
+ now=week();db[now]=w===now?p:fresh(p);editing=false;render()
+ }catch{alert('文件无效，请使用手账导出的 JSON 文件。')}
+}
+function tick(){if(now!=week()){$('modal').close();now=week();render()}
+let m=Math.ceil(((now+1)*W-Date.now())/60000);$('timer').textContent='距离重置　'+Math.floor(m/1440)+' 天 '+Math.floor(m%1440/60)+' 小时 '+m%60+' 分钟'}
+render();tick();setInterval(tick,1000);addEventListener('focus',tick)
+</script><style>
+.card{height:84px}.face:not(.back){display:grid;grid-template-rows:1fr 1fr;grid-template-columns:100%;gap:0;padding:0;background:linear-gradient(#292e49 49%,#393e5c 49%,#393e5c 50%,#21253d 50%)}
+.face:not(.back) span{line-height:18px;padding:0 3px}
+.face em.rank{justify-self:center;width:min(90%,100px);box-sizing:border-box;border:1px solid #9ca1ab;border-radius:99px;background:linear-gradient(#90949d,#595e68);color:white;font:900 14px/25px Arial,sans-serif;letter-spacing:.3px;text-shadow:0 1px 2px #0007;box-shadow:inset 0 1px #fff3,0 2px 4px #10112266}
+.face em.N{background:linear-gradient(#19bdda,#007893);border-color:#41d3e7}
+.face em.H{background:linear-gradient(#e65388,#a41f50);border-color:#ee6396}
+.face em.C{background:linear-gradient(#393537,#18171d);border-color:#d3ab76;color:#ffdbad}
+.face em.EX{background:linear-gradient(#352634,#17151d);border-color:#ff365f;color:#ff6748}
+</style><style>
+.card{user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.card.clear{cursor:pointer}
+.card .flip{position:relative;transform-style:flat;transition:none}
+.clear .face{filter:brightness(.38) saturate(.55)}
+.stamp{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);border:3px solid currentColor;border-radius:5px;color:#66f4c7;background:#08221ec9;box-shadow:inset 0 0 0 2px #102b27,inset 0 0 0 3px currentColor;font:1000 18px/1 Arial,sans-serif;letter-spacing:1px;padding:7px 8px;pointer-events:none}
+.clear .stamp{display:block}
+@media(prefers-reduced-motion:no-preference){
+.justStamped .stamp{animation:press .32s ease-out}
+@keyframes press{0%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scale(1.7)}45%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(.88)}70%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.06)}}}
+</style></html>
